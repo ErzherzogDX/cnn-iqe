@@ -17,6 +17,29 @@ python restore.py compare --root .. --single-weights single.pth --d4-weights pha
 
 Команда `evaluate` сравнивает x265, QECNN и предложенную сеть. В `reproduced/` она сохраняет покадровые значения PSNR, сводку, график и примеры изображений. Команда `compare` применяет обе обученные модели к тем же кадрам и сохраняет в `repeated/` оценки для каждого из четырёх режимов.
 
+## Экспорт всех изображений
+
+Выполните из каталога `ablation_d4/` в активном окружении Python. Для запуска используются готовые веса `phase_restorer.pth`.
+
+```sh
+python -m pip install -r requirements.txt
+python restore.py evaluate --root .. --out all_test --all-images
+```
+
+В `all_test/frames/` находятся папки `0001/` … `0100/`. Например, `all_test/frames/0063/` содержит девять PNG.
+
+- `x265.png` — декодированный кадр, `qecnn.png` — результат базовой сети, `proposed.png` — результат D4, `reference.png` — эталон.
+- Четыре файла `*_crop.png` показывают один и тот же участок 96 × 96 в каждом из этих изображений.
+- `location.png` показывает положение участка рамкой на декодированном кадре.
+
+Покадровый RGB-PSNR для полных кадров записывается в `all_test/per_image.csv`. Чтобы проверить веса собственного обучения, добавьте `--weights training/d4.pth`.
+
+Если нужны только 100 полных изображений после D4, выполните из того же каталога следующую команду.
+
+```sh
+python restore.py enhance ../testcompyuv/BSD500valc.yuv --out enhanced
+```
+
 ## Сколько дало усреднение
 
 | Ориентаций при обучении | Ориентаций при оценке | Средний RGB-PSNR, дБ |

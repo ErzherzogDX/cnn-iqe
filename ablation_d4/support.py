@@ -225,7 +225,7 @@ def _visual_example(example_dir, number, raw, decoded, base, proposed):
     return {"image": number, "x": x, "y": y, "size": side}
 
 
-def evaluate(root, predictor, output_dir, device="auto", baseline_cache=None):
+def evaluate(root, predictor, output_dir, device="auto", baseline_cache=None, *, all_images=False):
     """Compare a predictor(planes, rgb) -> HWC float RGB on the fixed 100 test frames."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -251,6 +251,8 @@ def evaluate(root, predictor, output_dir, device="auto", baseline_cache=None):
     for i in range(len(comp)):
         reference, decoded, base, proposed = predictions(i)
         rows.append((i + 1, psnr(reference, decoded), psnr(reference, base), psnr(reference, proposed)))
+        if all_images:
+            _visual_example(output_dir / "frames" / f"{i + 1:04d}", i + 1, reference, decoded, base, proposed)
         if (i + 1) % 10 == 0:
             print(f"PSNR {i+1}/{len(comp)}", flush=True)
     with (output_dir / "per_image.csv").open("w", newline="", encoding="utf-8") as f:

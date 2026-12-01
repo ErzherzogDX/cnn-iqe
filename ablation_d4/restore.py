@@ -283,6 +283,8 @@ def main():
         command.add_argument('--weights', type=Path, default=Path(__file__).with_name('phase_restorer.pth'))
     evaluate.add_argument('--out', type=Path, default=Path('results'))
     evaluate.add_argument('--baseline-cache', type=Path, help='Optional FP32 cache of fixed QECNN predictions')
+    evaluate.add_argument('--all-images', action='store_true',
+                          help='Save the reference, x265, QECNN and proposed PNGs, aligned crops and crop location for every test frame')
     for command in (train, evaluate, enhance):
         command.add_argument('--orientations', type=int, choices=(1, 8), default=8,
                              help='Identity pass (1) or D4 group average (8)')
@@ -311,7 +313,7 @@ def main():
         train_model(inputs, targets, device, args.weights, args.training_dir / 'training.csv', args.orientations)
         return
     predictor = predict_function(args.weights, device, args.orientations)
-    summary = support.evaluate(args.root, predictor, args.out, device, args.baseline_cache)
+    summary = support.evaluate(args.root, predictor, args.out, device, args.baseline_cache, all_images=args.all_images)
     for name in ('mean_x265', 'mean_qecnn', 'mean_proposed', 'gain_vs_qecnn', 'gain_vs_x265'):
         print(f'{name}: {summary[name]:.6f} dB')
 
